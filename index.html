@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ObraClara</title>
+<meta name="theme-color" content="#ff7a45">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16201d);--ink:light-dark(#21302b,#eef5f2);--mut:light-dark(#6a7a74,#9fb1aa);--line:light-dark(#e2ebe7,#2c3a35);--soft:light-dark(#e6f7f0,#1f2e29);--card:light-dark(#fff,#1c2824);--red:#ff7a45;--redk:light-dark(#d9531f,#ff9a6e);--ok:light-dark(#14905a,#5fd49b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-weight:900;line-height:1.05;margin:0}
+input,select,button,textarea{font:inherit;font-size:16px;color:inherit}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);background:var(--card);border-radius:12px}
+input:focus,select:focus,button:focus-visible,a:focus-visible,textarea:focus,summary:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+button,.btn{min-height:44px;padding:8px 14px;border:1.5px solid var(--line);background:var(--card);border-radius:14px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--ink);text-align:center}
+.pri{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 3px 0 light-dark(#e0602e,#c9542a)}
+.dk{background:var(--soft);border-color:var(--soft);color:var(--ink)}
+label{font-size:13px;color:var(--mut);display:block}
+main{max-width:760px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:calc(14px + env(safe-area-inset-top)) 16px 10px;max-width:760px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header h1{font-size:clamp(30px,9vw,40px);letter-spacing:-.5px}header h1 b{color:var(--red)}header p{margin:2px 0 0;font-size:14px;color:var(--mut);font-weight:600}
+#sync{font-size:13px;color:var(--mut);text-align:end}
+nav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgb(0 0 0/.06);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{border:0;background:none;color:var(--mut);font-weight:800;min-height:62px;font-size:clamp(11px,3.1vw,13px);line-height:1.15;padding:6px 1px;border-radius:0}
+nav button[aria-current=true]{color:var(--redk);box-shadow:inset 0 3px 0 var(--red)}
+section[hidden]{display:none}
+</style>
+<header><div><h1>Obra<b>Clara</b></h1><p>Presupuestos al toque</p></div><div id="sync">Guardado en este teléfono<br><button class="pri" id="inst" hidden style="margin-top:4px;min-height:40px;font-size:14px">Instalar app</button></div></header>
+<nav>
+<button data-tab="pre" aria-current="true">Presupuesto</button>
+<button data-tab="apu">APU</button>
+<button data-tab="mat">Materiales</button>
+<button data-tab="prov">Proveedores</button>
+<button data-tab="addp">+ Proveedor</button>
+</nav>
+
+<style>
+.tot{background:var(--soft);color:var(--ink);margin:12px 0 0;padding:18px 18px 16px;border-radius:22px}
+.tot small{font-size:13px;opacity:.75;display:block}
+.big{font-weight:900;font-size:clamp(42px,13vw,72px);line-height:1.05;font-variant-numeric:tabular-nums}
+.tot .row2{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:6px;font-size:14px;opacity:.85}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:14px 0}
+.bar>*{flex:1 1 auto}
+h2{font-size:22px;margin:26px 0 8px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:10px}
+.it .hd{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.it .nm{font-weight:800}
+.tag{display:inline-block;font-size:12px;font-weight:800;background:var(--soft);border-radius:8px;padding:0 7px;margin-inline-start:4px;vertical-align:middle}
+.it .sub{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.it .g3{display:grid;gap:8px;margin-top:8px;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) minmax(0,1.2fr)}
+.x{border:0;min-height:44px;min-width:44px;padding:0;color:var(--mut);font-size:22px;background:none}
+.lnk{border:0;background:none;color:var(--redk);min-height:36px;padding:0;font-size:14px}
+.sum div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.sum .t{font-weight:900;font-size:21px;border-bottom:0;color:var(--redk)}
+.empty{color:var(--mut);padding:16px 0}
+.note{font-size:13px;color:var(--mut)}
+#pick{display:flex;gap:8px}
+#pick select{flex:1}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.acts .w{grid-column:1/-1}
+#out{display:none;height:140px;margin-top:8px}
+details{border:1px solid var(--line);border-radius:16px;padding:0 14px;margin:10px 0;background:var(--card)}
+summary{font-weight:800;min-height:48px;display:flex;align-items:center;cursor:pointer}
+details[open]{padding-bottom:14px}
+.chk{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:16px;color:var(--ink)}
+.chk input{width:24px;min-height:24px;flex:none}
+#logoPv{max-height:56px;max-width:160px;display:none;margin-top:6px}
+.pv{position:relative;overflow:hidden;border-radius:14px;border:1px solid var(--line);background:#fff;margin-top:10px;box-shadow:0 6px 20px rgb(0 0 0/.08)}
+.pv .doc{transform-origin:0 0;position:absolute;left:0;top:0}
+#cap{position:absolute;left:-10000px;top:0}
+</style>
+<main>
+<section id="pre">
+<div id="pick"><select id="selP" aria-label="Presupuesto guardado"></select><button id="newP">Nuevo</button></div>
+<div class="tot"><small id="numS">Presupuesto</small><div class="big" id="bigT">$0</div><div class="row2"><span id="nItems">0 partidas</span><span id="netoS">Neto $0</span></div></div>
+<div class="g2" style="margin-top:14px">
+<div><label for="cli">Cliente</label><input id="cli" placeholder="Nombre o empresa"></div>
+<div><label for="obra">Obra / trabajo</label><input id="obra" placeholder="Ej: cierre metálico"></div>
+<div><label for="ctel">WhatsApp cliente</label><input id="ctel" type="tel" inputmode="tel" placeholder="9 1234 5678"></div>
+<div><label for="cmail">Correo cliente</label><input id="cmail" type="email" inputmode="email" placeholder="cliente@correo.cl"></div>
+<div><label for="crut">RUT cliente</label><input id="crut" placeholder="Opcional"></div>
+<div><label for="odir">Dirección de la obra</label><input id="odir" placeholder="Opcional"></div>
+</div>
+<h2>Partidas y materiales</h2>
+<datalist id="dl"></datalist>
+<div class="bar">
+<div style="flex:3 1 180px"><label for="addN">Material o partida guardada</label><input id="addN" list="dl" placeholder="Escribe para buscar"></div>
+<div style="flex:1 1 70px"><label for="addQ">Cantidad</label><input id="addQ" type="number" inputmode="decimal" value="1" min="0" step="any"></div>
+<button class="pri" id="addB" style="flex:0 0 auto">Agregar</button>
+</div>
+<button class="dk" id="goApu" style="width:100%">Armar partida con APU</button>
+<div id="items" style="margin-top:12px"></div>
+<h2>Costos y márgenes</h2>
+<div class="g2">
+<div><label for="mo">Mano de obra global ($)</label><input id="mo" type="number" inputmode="numeric" min="0"></div>
+<div><label for="otros">Flete / otros ($)</label><input id="otros" type="number" inputmode="numeric" min="0"></div>
+<div><label for="gg">Gastos generales (%)</label><input id="gg" type="number" inputmode="decimal" min="0" step="any"></div>
+<div><label for="ut">Utilidad (%)</label><input id="ut" type="number" inputmode="decimal" min="0" step="any"></div>
+</div>
+<label class="chk"><input type="checkbox" id="iva"> Agregar IVA 19%</label>
+<div class="sum" id="sum" style="margin-top:14px"></div>
+
+<h2>Enviar al cliente</h2>
+<details id="empD"><summary>Mis datos para el PDF (logo, empresa, condiciones)</summary>
+<div class="g2">
+<div><label for="cEmp">Empresa / nombre</label><input id="cEmp" data-c="emp" placeholder="Ej: Metalprojec"></div>
+<div><label for="cRut">RUT</label><input id="cRut" data-c="rut"></div>
+<div><label for="cNom">Contacto (firma)</label><input id="cNom" data-c="nom"></div>
+<div><label for="cTel">Teléfono</label><input id="cTel" data-c="tel" type="tel" inputmode="tel"></div>
+<div><label for="cMail">Correo</label><input id="cMail" data-c="mail" type="email" inputmode="email"></div>
+<div><label for="cDir">Dirección / comuna</label><input id="cDir" data-c="dir"></div>
+<div><label for="cVal">Validez (días)</label><input id="cVal" data-c="val" type="number" inputmode="numeric"></div>
+<div><label for="cPago">Forma de pago</label><input id="cPago" data-c="pago" placeholder="50% anticipo, 50% contra entrega"></div>
+</div>
+<div style="margin-top:10px"><label for="cNot">Condiciones y notas</label><textarea id="cNot" data-c="notas" rows="3" placeholder="Plazo de ejecución, garantía, exclusiones…"></textarea></div>
+<div style="margin-top:10px"><label for="logoF">Logo (imagen)</label><input id="logoF" type="file" accept="image/*"><img id="logoPv" alt="Logo"><button class="lnk" id="logoX" hidden>Quitar logo</button></div>
+</details>
+<details><summary>Respaldo de mis datos</summary>
+<p class="note" style="margin-top:0">Todo se guarda solo en este teléfono. Haz un respaldo de vez en cuando o para pasar tus datos a otro teléfono.</p>
+<div class="acts"><button class="dk" id="bkOut">Crear respaldo</button><label class="btn" for="bkIn" style="font-size:16px;color:var(--ink)">Restaurar respaldo</label></div>
+<input type="file" id="bkIn" accept=".json,application/json" hidden>
+<p class="note" id="bkMsg"></p>
+</details>
+<label class="chk"><input type="checkbox" id="showGU"> Mostrar gastos generales y utilidad por separado</label>
+<label class="chk"><input type="checkbox" id="annex"> Incluir anexo con los APU</label>
+<div class="acts">
+<button class="pri" id="dPdf">Enviar PDF</button>
+<button class="pri" id="dImg">Enviar imagen</button>
+<a class="btn" id="waP" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a>
+<a class="btn" id="gm" href="https://mail.google.com/" target="_blank" rel="noopener">Correo (Gmail)</a>
+<button class="dk w" id="copy">Copiar resumen en texto</button>
+</div>
+<p class="note" id="msg">Al tocar PDF o imagen se abre el menú para compartir: elige WhatsApp o tu correo.</p>
+<div id="shareBox" hidden style="margin:8px 0"><div class="note" id="shareName"></div><div class="acts"><button class="pri" id="shareGo">Compartir archivo</button><button id="saveGo">Guardar en el teléfono</button></div></div>
+<textarea id="out" readonly aria-label="Texto para copiar"></textarea>
+<h3 style="font-size:17px;margin-top:16px">Vista previa</h3>
+<div class="pv" id="pv"></div>
+<div class="bar">
+<div style="flex:2 1 160px"><label for="provSel">Pedir cotización de los materiales a</label><select id="provSel"></select></div>
+<a class="btn" id="waQ" href="https://wa.me/" target="_blank" rel="noopener" style="flex:0 0 auto">Pedir por WhatsApp</a>
+</div>
+<button id="delP" style="margin:10px 0 30px;color:var(--mut)">Eliminar este presupuesto</button>
+</section>
+
+<style>
+.lib{display:grid;gap:6px;max-height:360px;overflow-y:auto;padding:2px}
+.lib h4{margin:10px 0 2px;font-size:13px;color:var(--mut);font-weight:800}
+.lib button{justify-content:space-between;text-align:start;font-weight:700;min-height:48px}
+.lib button span{color:var(--mut);font-weight:600;font-size:14px;white-space:nowrap}
+.ed{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-top:14px}
+.sec{margin-top:14px}
+.sec h3{font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.sec h3 span{font-variant-numeric:tabular-nums}
+.ar{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+.ar .r2{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,.9fr) minmax(0,1.2fr) minmax(0,1.1fr);gap:6px;grid-column:1/-1;align-items:end}
+.ar .st{font-weight:800;font-variant-numeric:tabular-nums;text-align:end;font-size:15px;padding-bottom:10px}
+.ar input{min-height:40px;padding:6px 8px}
+.apT{background:var(--soft);border-radius:16px;padding:14px;margin-top:14px}
+.apT .big{font-size:clamp(34px,10vw,52px)}
+</style>
+<section id="apu" hidden>
+<p class="note" style="margin-top:4px">Elige una partida de la base, ajusta materiales, mano de obra y equipos, y agrégala al presupuesto con su precio unitario.</p>
+<div class="bar">
+<div style="flex:3 1 180px"><label for="aq">Buscar partida</label><input id="aq" type="search" placeholder="Radier, tabique, estructura…"></div>
+<button class="pri" id="newA" style="flex:0 0 auto">Nueva partida</button>
+</div>
+<p class="note">Precios y rendimientos de la base son de referencia: ajústalos a tu zona.</p>
+<div class="lib" id="lib"></div>
+<div class="ed" id="ed"></div>
+</section>
+
+<style>
+.mc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:12px}
+.mc .hd{display:flex;gap:8px;align-items:start}
+.mc .hd input{font-weight:700}
+.mc .u{flex:0 0 90px}
+.pr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.pr input.best{border-color:var(--ok);border-width:2.5px;background:light-dark(#eefaf4,#1d3329)}
+.lk{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.lk a{flex:1 1 auto;font-size:14px;min-height:40px;padding:6px 10px}
+.mc .when{font-size:13px;color:var(--mut);margin-top:6px}
+</style>
+<section id="mat" hidden>
+<p class="note" style="margin-top:4px">Toca <b>Ver en Easy</b> o <b>Ver en Sodimac</b>, revisa el precio y anótalo. El menor queda marcado en verde y es el que entra al presupuesto y a los APU.</p>
+<div class="bar">
+<div style="flex:3 1 180px"><label for="q">Buscar en mi catálogo</label><input id="q" type="search" placeholder="Cemento, perfil, tornillo…"></div>
+<button class="pri" id="addM" style="flex:0 0 auto">Nuevo material</button>
+</div>
+<p class="note" id="demo" hidden>Precios de ejemplo: actualízalos con los de hoy.</p>
+<div id="mats"></div>
+</section>
+
+<style>
+.pc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.pc b{display:block}
+.pc span{font-size:14px;color:var(--mut)}
+.pc .lk{margin:0}
+.pc .o{font-size:13px;color:var(--mut);display:block}
+.near{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 4px}
+.near a{font-size:15px;min-height:52px}
+.near a:first-child{grid-column:1/-1}
+</style>
+<section id="prov" hidden>
+<h2 style="margin-top:6px">Proveedores cerca de ti</h2>
+<div class="bar" style="margin-top:4px"><div style="flex:1 1 200px"><label for="myCom">Tu comuna o ciudad</label><input id="myCom" placeholder="Ej: Maipú, Chillán, Los Ángeles"></div></div>
+<p class="note" id="nearNote"></p>
+<div class="near" id="near"></div>
+<h2 id="h1p">Mis proveedores en tu comuna</h2>
+<div id="provsIn"></div>
+<h2 id="h2p">Otros proveedores guardados</h2>
+<div id="provs"></div>
+</section>
+
+<section id="addp" hidden>
+<h2 style="margin-top:6px">Agregar proveedor</h2>
+<p class="note">Guarda las ferreterías y distribuidoras con que trabajas. Después les pides cotización desde el presupuesto con un toque.</p>
+<div class="g2">
+<div><label for="pN">Nombre *</label><input id="pN" placeholder="Ferretería…"></div>
+<div><label for="pT">WhatsApp / teléfono</label><input id="pT" type="tel" inputmode="tel" placeholder="9 1234 5678"></div>
+<div><label for="pC">Comuna</label><input id="pC"></div>
+<div><label for="pR">Rubro</label><input id="pR" list="rubros" placeholder="Fierro, áridos, madera…"></div>
+</div>
+<datalist id="rubros"></datalist>
+<div style="margin-top:10px"><label for="pD">Dirección</label><input id="pD" placeholder="Calle y número"></div>
+<div style="margin-top:10px"><label for="pO">Notas</label><input id="pO" placeholder="Ej: despacho gratis sobre $100.000"></div>
+<div class="bar"><button class="pri" id="addPv">Guardar proveedor</button></div>
+<p class="note" id="pMsg"></p>
+</section>
+</main>
+
+<style>
+.doc{width:794px;background:#fff;color:#1f2a26;font:13px/1.45 Nunito,Arial,sans-serif;padding:44px 48px 40px;color-scheme:light}
+.doc .dh{display:flex;justify-content:space-between;gap:20px;padding-bottom:16px;border-bottom:4px solid #ff7a45}
+.doc .em{display:flex;gap:14px;align-items:center}
+.doc .em img{max-height:70px;max-width:170px}
+.doc .en{font-size:20px;font-weight:900;display:block;line-height:1.15}
+.doc .dn{text-align:right}
+.doc .tt{font-size:24px;font-weight:900;letter-spacing:.5px;color:#d9531f}
+.doc .no{font-size:15px;font-weight:800;margin-bottom:4px}
+.doc .bx{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.doc .bx>div{background:#eef8f3;border-radius:10px;padding:10px 14px}
+.doc .bx span{display:block;font-size:11px;color:#5f706a;font-weight:700}
+.doc .bx b{font-size:15px;display:block}
+.doc table{width:100%;border-collapse:collapse}
+.doc th{background:#21302b;color:#fff;font-size:12px;text-align:left;padding:7px 8px}
+.doc td{padding:7px 8px;border-bottom:1px solid #e3ebe7;vertical-align:top}
+.doc td.n,.doc th.n{text-align:right;white-space:nowrap}
+.doc tbody tr:nth-child(even) td{background:#f8fbf9}
+.doc .tots{margin:14px 0 0 auto;width:320px}
+.doc .tots div{display:flex;justify-content:space-between;padding:5px 8px}
+.doc .tots .g{background:#ff7a45;color:#fff;font-weight:900;font-size:17px;border-radius:8px;margin-top:4px;padding:9px 10px}
+.doc .cond{margin-top:22px;font-size:12px;white-space:pre-wrap}
+.doc .cond b{font-size:13px}
+.doc .firma{margin:44px 0 0 auto;width:240px;text-align:center;font-size:12px}
+.doc .firma .ln{border-top:1.5px solid #1f2a26;margin-bottom:6px}
+.doc .ax{margin-top:30px}
+.doc .ax h2{font-size:17px;margin:0 0 4px;color:#d9531f}
+.doc .ap{margin-top:16px}
+.doc .ap h3{font-size:14px;margin:0 0 6px}
+.doc .ap td,.doc .ap th{padding:4px 7px;font-size:11.5px}
+.doc .ap .sh td{background:#eef8f3!important;font-weight:800}
+.doc .ap .tr td{font-weight:900;background:#fff1ea!important}
+.doc .ft{margin-top:26px;font-size:10.5px;color:#7a8a84;text-align:center}
+</style>
+<div id="cap" aria-hidden="true"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0});
+const clp=n=>fmt.format(Math.round(n||0));
+const nf=n=>new Intl.NumberFormat('es-CL',{maximumFractionDigits:3}).format(n||0);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>new Date().toLocaleDateString('es-CL');
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:0};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const K='presu-rapido-v1';
+const SRC={e:'Easy',s:'Sodimac',l:'Local',m:'Manual',apu:'APU'};
+const easyURL=t=>'https://www.easy.cl/'+encodeURIComponent(t)+'?_q='+encodeURIComponent(t)+'&map=ft';
+const sodURL=t=>'https://www.sodimac.cl/sodimac-cl/search?Ntt='+encodeURIComponent(t);
+const phone=t=>{let d=String(t||'').replace(/\D/g,'');if(d.length===9)d='56'+d;if(d.length===8)d='569'+d;return d};
+const pad=n=>String(n||0).padStart(4,'0');
+
+/* ---------- base de partidas (referencia) ---------- */
+const JM=50000,JA=35000,JS=60000,JE=55000;
+const M=(d,u,c,p)=>({d,u,c,p}),MAE=c=>M('Maestro','jor',c,JM),AYU=c=>M('Ayudante','jor',c,JA);
+const LIB=[
+['Obras preliminares','Instalación de faenas','gl',[M('Arriendo container bodega (mes)','mes',1,180000),M('Baño químico (mes)','mes',1,120000),M('Malla raschel cierre provisorio','m',30,1200)],[MAE(2),AYU(3)],[M('Flete','viaje',1,60000)]],
+['Obras preliminares','Trazado y niveletas','m2',[M('Tabla pino 1x4 3,2 m','un',.03,2600),M('Clavo corriente 3"','kg',.01,2500),M('Lienza','m',.3,40)],[MAE(.006),AYU(.006)],[]],
+['Obras preliminares','Limpieza y despeje de terreno','m2',[],[AYU(.03)],[M('Retiro de escombros','m3',.02,25000)]],
+['Obras preliminares','Demolición de tabique','m2',[],[AYU(.12)],[M('Retiro de escombros','m3',.05,25000)]],
+['Movimiento de tierra','Excavación manual','m3',[],[AYU(.5)],[]],
+['Movimiento de tierra','Excavación con retroexcavadora','m3',[],[AYU(.02)],[M('Retroexcavadora con operador','hr',.08,40000)]],
+['Movimiento de tierra','Relleno compactado con estabilizado','m3',[M('Estabilizado','m3',1.25,22000)],[AYU(.25)],[M('Placa compactadora','día',.05,25000)]],
+['Hormigones','Emplantillado H5 e=5 cm','m2',[M('Hormigón H5','m3',.05,80000)],[MAE(.015),AYU(.03)],[]],
+['Hormigones','Fundación corrida H20','m3',[M('Hormigón H20','m3',1.05,110000),M('Acero A630 (fierro)','kg',40,1300),M('Alambre negro N°18','kg',.5,2500)],[MAE(.4),AYU(.8)],[M('Vibrador','día',.1,15000)]],
+['Hormigones','Radier H20 e=10 cm con malla','m2',[M('Hormigón H20','m3',.1,110000),M('Malla ACMA C92','m2',1.05,3500),M('Polietileno 0,2 mm','m2',1.1,450),M('Base estabilizada e=10 cm','m3',.1,22000)],[MAE(.08),AYU(.16)],[M('Vibrador','día',.02,15000)]],
+['Hormigones','Pilar / viga hormigón armado H25','m3',[M('Hormigón H25','m3',1.05,120000),M('Acero A630 (fierro)','kg',120,1300),M('Alambre negro N°18','kg',1.5,2500),M('Moldaje (amortizado)','m2',10,6000)],[MAE(1.5),AYU(1.5)],[M('Vibrador','día',.2,15000)]],
+['Albañilería','Albañilería ladrillo hecho a máquina','m2',[M('Ladrillo hecho a máquina','un',36,350),M('Cemento 25 kg','saco',.3,5490),M('Arena','m3',.03,25000),M('Escalerilla','m',.6,900)],[MAE(.12),AYU(.12)],[]],
+['Albañilería','Estuco de muro e=2 cm','m2',[M('Cemento 25 kg','saco',.2,5490),M('Arena','m3',.025,25000)],[MAE(.08),AYU(.08)],[]],
+['Estructura metálica','Estructura metálica en perfiles (por kg)','kg',[M('Perfil de acero','kg',1.05,1500),M('Electrodo 6011 1/8"','kg',.03,6490),M('Anticorrosivo','gl',.002,21990),M('Disco corte/desbaste','un',.02,1190)],[M('Soldador','jor',.008,JS),AYU(.008)],[M('Máquina soldadora','día',.008,15000)]],
+['Estructura metálica','Pilar tubular 100x100x3','ml',[M('Perfil tubular 100x100x3 6 m','un',.18,49990),M('Electrodo 6011 1/8"','kg',.1,6490),M('Anticorrosivo','gl',.01,21990)],[M('Soldador','jor',.06,JS),AYU(.06)],[M('Máquina soldadora','día',.06,15000)]],
+['Estructura metálica','Reja / portón en perfil 40x40x2','m2',[M('Perfil tubular 40x40x2 6 m','un',.7,13990),M('Perfil tubular 20x20x1,5 6 m','un',.9,6990),M('Electrodo 6011 1/8"','kg',.25,6490),M('Anticorrosivo','gl',.04,21990),M('Esmalte sintético','gl',.04,24990)],[M('Soldador','jor',.25,JS),AYU(.25)],[M('Máquina soldadora','día',.25,15000)]],
+['Cubiertas','Cubierta zinc-alum PV4 sobre costaneras','m2',[M('Plancha PV4 0,5 mm 3,66 m','un',.36,15990),M('Costanera 80x40x15x2','ml',.9,3200),M('Tornillo autoperforante techo','un',6,70),M('Forros y cumbrera','ml',.15,4500)],[MAE(.05),AYU(.05)],[]],
+['Tabiquería y cielos','Tabique Metalcon + yeso cartón 2 caras','m2',[M('Montante 60x38x6 3 m','un',.9,4290),M('Canal 61x20x5 3 m','un',.3,3490),M('Yeso cartón 15 mm 1,2x2,4','un',.72,8990),M('Tornillo yeso cartón','un',40,15),M('Lana mineral 50 mm','m2',1,2500),M('Huincha y pasta','m2',2,400)],[MAE(.1),AYU(.06)],[]],
+['Tabiquería y cielos','Cielo yeso cartón 10 mm','m2',[M('Yeso cartón 10 mm 1,2x2,4','un',.38,6990),M('Perfil omega','ml',2.5,900),M('Tornillo yeso cartón','un',20,15),M('Huincha y pasta','m2',1,400)],[MAE(.1),AYU(.05)],[]],
+['Tabiquería y cielos','Revestimiento fibrocemento 8 mm','m2',[M('Fibrocemento 8 mm 1,2x2,4','un',.38,15990),M('Tornillo fibrocemento','un',15,25)],[MAE(.06),AYU(.03)],[]],
+['Terminaciones','Pintura látex muros 2 manos','m2',[M('Látex','gl',.06,18990),M('Pasta muro','kg',.1,2500),M('Lija','un',.05,600)],[M('Pintor','jor',.03,45000)],[]],
+['Terminaciones','Pintura esmalte sobre estructura','m2',[M('Anticorrosivo','gl',.04,21990),M('Esmalte sintético','gl',.04,24990),M('Diluyente','lt',.05,3500)],[M('Pintor','jor',.04,45000)],[]],
+['Terminaciones','Cerámica de piso','m2',[M('Cerámica','m2',1.05,8990),M('Adhesivo cerámico 25 kg','saco',.2,6990),M('Fragüe','kg',.2,2500)],[MAE(.1),AYU(.05)],[]],
+['Terminaciones','Porcelanato','m2',[M('Porcelanato','m2',1.05,15990),M('Adhesivo porcelanato 25 kg','saco',.25,9990),M('Fragüe','kg',.2,2500),M('Niveladores','un',4,80)],[MAE(.14),AYU(.07)],[]],
+['Instalaciones','Punto eléctrico (enchufe o interruptor)','pto',[M('Cable 2,5 mm2 (12 AWG)','m',8,450),M('Tubo conduit 20 mm','m',3,600),M('Caja de distribución','un',1,500),M('Artefacto','un',1,3500)],[M('Electricista','jor',.12,JE)],[]],
+['Instalaciones','Punto agua potable PPR','pto',[M('Tubería PPR 20 mm','m',3,1800),M('Fittings PPR','un',4,900)],[M('Gasfíter','jor',.15,JE)],[M('Termofusora','día',.1,10000)]],
+];
+const LIBO=LIB.map((a,i)=>({id:'L'+i,lib:1,cat:a[0],n:a[1],u:a[2],mat:a[3],mo:a[4],eq:a[5],hm:5,ls:0}));
+
+const demoMats=[
+['Cemento 25 kg','saco',5490,5390,5200],['Fierro estriado 8 mm x 6 m','tira',3990,3790,3500],['Perfil tubular 50x50x3 6 m','tira',27990,26490,24500],['Perfil tubular 40x40x2 6 m','tira',13990,13490,12500],['Plancha OSB 11 mm 1,22x2,44','plancha',13990,13490,0],['Fibrocemento 8 mm 1,2x2,4','plancha',15990,15490,0],['Electrodo 6011 1/8"','kg',6990,6490,5900],['Disco corte metal 4,5"','un',1290,1190,990],['Anticorrosivo','gl',22990,21990,19900],['Tornillo autoperforante 10x3/4 (100)','caja',4990,4790,4200]
+].map(a=>({id:uid(),n:a[0],u:a[1],e:a[2],s:a[3],l:a[4],t:'ejemplo'}));
+
+/* ---------- estado ---------- */
+let S;
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+let demo=!S;
+if(!S)S={mats:demoMats,provs:[],pres:[]};
+S.apus=S.apus||[];
+S.cfg=Object.assign({id:'cfg',emp:'',rut:'',nom:'',tel:'',mail:'',dir:'',val:15,pago:'',notas:'',logo:'',next:1,gu:false,ax:false},S.cfg||{});
+function blank(){return{id:uid(),num:S.cfg.next++,cli:'',obra:'',ctel:'',cmail:'',crut:'',odir:'',f:today(),items:[],mo:0,ot:0,gg:10,ut:15,iva:true}}
+function fix(){
+  if(!S.pres.length)S.pres.push(blank());
+  S.pres.forEach(p=>{if(!p.num)p.num=S.cfg.next++});
+  if(!S.pres.find(p=>p.id===S.cur))S.cur=S.pres[0].id;
+}
+fix();
+const P=()=>S.pres.find(p=>p.id===S.cur);
+
+/* ---------- guardado ---------- */
+const COLS=['mats','provs','pres','apus','cfg'];
+let db=null,base='',timers={};
+function local(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function undemo(){if(demo){demo=false;if(db)S.mats.forEach(m=>dbSet('mats',m))}}
+function put(col,item,wait){
+  undemo();local();
+  if(!db)return;
+  clearTimeout(timers[item.id]);
+  timers[item.id]=setTimeout(()=>dbSet(col,item),wait?900:0);
+}
+function dbSet(col,item){db.doc(base+col+'/'+item.id).set(clone(item)).catch(()=>{$('#sync').textContent='Sin conexión: guardado en el teléfono'})}
+function del(col,id){undemo();local();if(db)db.doc(base+col+'/'+id).delete().catch(()=>{})}
+
+/* ---------- pestañas ---------- */
+function tab(t){
+  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-current',x.dataset.tab===t));
+  for(const id of ['pre','apu','mat','prov','addp'])$('#'+id).hidden=id!==t;
+  if(t==='pre')renderPre();
+  if(t==='apu')renderLib();
+  if(t==='mat')renderMats();
+  if(t==='prov')renderProvs();
+  scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
+
+/* ---------- cálculos ---------- */
+function best(m){const o=[['e',m.e],['s',m.s],['l',m.l]].filter(x=>x[1]>0).sort((a,b)=>a[1]-b[1]);return o[0]||['m',0]}
+function calc(p){
+  const mat=p.items.reduce((a,i)=>a+num(i.q)*num(i.p),0);
+  const cd=mat+num(p.mo)+num(p.ot);
+  const gg=cd*num(p.gg)/100,ut=(cd+gg)*num(p.ut)/100;
+  const neto=cd+gg+ut,iva=p.iva?neto*.19:0;
+  return{mat,cd,gg,ut,neto,iva,tot:neto+iva};
+}
+function apuCalc(a){
+  const s=k=>(a[k]||[]).reduce((t,r)=>t+num(r.c)*num(r.p),0);
+  const mat=s('mat'),mo=s('mo'),eq=s('eq');
+  const ls=mo*num(a.ls)/100,hm=mo*num(a.hm)/100;
+  return{mat,mo,eq,ls,hm,tot:mat+mo+ls+hm+eq};
+}
+
+/* ---------- presupuesto ---------- */
+function renderPre(){
+  const p=P();
+  $('#selP').innerHTML=S.pres.map(x=>`<option value="${esc(x.id)}"${x.id===p.id?' selected':''}>${esc('N° '+pad(x.num)+' · '+(x.obra||'Sin nombre')+(x.cli?' · '+x.cli:''))}</option>`).join('');
+  for(const k of ['cli','obra','ctel','cmail','crut','odir'])$('#'+k).value=p[k]||'';
+  $('#mo').value=p.mo||'';$('#otros').value=p.ot||'';$('#gg').value=p.gg;$('#ut').value=p.ut;$('#iva').checked=!!p.iva;
+  $('#dl').innerHTML=S.mats.map(m=>`<option value="${esc(m.n)}">`).join('')+S.apus.map(a=>`<option value="${esc(a.n)}">Partida APU</option>`).join('');
+  $('#provSel').innerHTML=S.provs.length?S.provs.map(v=>`<option value="${esc(v.id)}">${esc(v.n)}</option>`).join(''):'<option value="">Agrega proveedores en + Proveedor</option>';
+  renderCfg();renderItems();renderTot();
+}
+function renderItems(){
+  const p=P();
+  $('#items').innerHTML=p.items.length?p.items.map(i=>{
+    const m=S.mats.find(x=>x.id===i.mid);
+    const keys=i.src==='apu'||i.apu?['apu','m']:Object.keys(SRC).filter(k=>k==='m'||(m&&m[k]>0&&k!=='apu'));
+    const opts=keys.map(k=>`<option value="${k}"${i.src===k?' selected':''}>${SRC[k]}${m&&!['m','apu'].includes(k)?' '+clp(m[k]):''}</option>`).join('');
+    return `<div class="it" data-id="${esc(i.id)}"><div class="hd"><div><div class="nm">${esc(i.n)}${i.apu?'<span class="tag">APU</span>':''}</div><div class="note">${esc(i.u||'')}${i.apu?` · <button class="lnk" data-eapu>Editar APU</button>`:''}</div></div><div style="display:flex;align-items:center"><span class="sub">${clp(num(i.q)*num(i.p))}</span><button class="x" data-del aria-label="Quitar">×</button></div></div>
+    <div class="g3"><div><label>Cant.</label><input data-f="q" type="number" inputmode="decimal" step="any" value="${esc(i.q)}"></div><div><label>Precio unit.</label><input data-f="p" type="number" inputmode="numeric" value="${esc(Math.round(num(i.p)))}"></div><div><label>Fuente</label><select data-f="src">${opts}</select></div></div></div>`;
+  }).join(''):'<div class="empty">Agrega materiales o arma una partida con APU.</div>';
+}
+function renderTot(){
+  const p=P(),c=calc(p);
+  $('#numS').textContent='Presupuesto N° '+pad(p.num);
+  $('#bigT').textContent=clp(c.tot);
+  $('#nItems').textContent=p.items.length+(p.items.length===1?' partida':' partidas');
+  $('#netoS').textContent='Neto '+clp(c.neto);
+  const rows=[['Materiales y partidas',c.mat],['Mano de obra global',num(p.mo)],['Flete / otros',num(p.ot)],['Gastos generales '+num(p.gg)+'%',c.gg],['Utilidad '+num(p.ut)+'%',c.ut],['Neto',c.neto]];
+  if(p.iva)rows.push(['IVA 19%',c.iva]);
+  $('#sum').innerHTML=rows.map(r=>`<div><span>${esc(r[0])}</span><span>${clp(r[1])}</span></div>`).join('')+`<div class="t"><span>Total</span><span>${clp(c.tot)}</span></div>`;
+  document.querySelectorAll('#items .it').forEach(el=>{const i=p.items.find(x=>x.id===el.dataset.id);if(i)el.querySelector('.sub').textContent=clp(num(i.q)*num(i.p))});
+  links();schedPv();
+}
+function links(){
+  const p=P(),c=calc(p),e=S.cfg;
+  const msg=`Hola${p.cli?' '+p.cli:''}, te envío el presupuesto N° ${pad(p.num)}${p.obra?' para '+p.obra:''}.\nTotal: ${clp(c.tot)}${p.iva?' (IVA incluido)':' + IVA'}.\nVálido por ${num(e.val)||15} días. Adjunto el PDF con el detalle.${e.nom||e.emp?'\n\nSaludos,\n'+[e.nom,e.emp].filter(Boolean).join(' · '):''}`;
+  $('#waP').href='https://wa.me/'+phone(p.ctel)+'?text='+encodeURIComponent(msg);
+  $('#gm').href='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(p.cmail||'')+'&su='+encodeURIComponent('Presupuesto N° '+pad(p.num)+(p.obra?' – '+p.obra:'')+(e.emp?' – '+e.emp:''))+'&body='+encodeURIComponent(msg);
+  const v=S.provs.find(x=>x.id===$('#provSel').value);
+  $('#waQ').href='https://wa.me/'+(v?phone(v.tel):'')+'?text='+encodeURIComponent(quoteText());
+}
+function budgetText(){
+  const p=P(),c=calc(p);
+  let t=`*PRESUPUESTO N° ${pad(p.num)}*${p.obra?'\n'+p.obra:''}${p.cli?'\nCliente: '+p.cli:''}\nFecha: ${p.f}\n\n`;
+  t+=p.items.map(i=>`• ${i.n}: ${nf(num(i.q))} ${i.u||''} x ${clp(i.p)} = ${clp(num(i.q)*num(i.p))}`).join('\n');
+  t+=`\n\nMateriales y partidas: ${clp(c.mat)}`;
+  if(num(p.mo))t+=`\nMano de obra: ${clp(p.mo)}`;
+  if(num(p.ot))t+=`\nFlete / otros: ${clp(p.ot)}`;
+  t+=`\nGastos generales y utilidad: ${clp(c.gg+c.ut)}\nNeto: ${clp(c.neto)}`;
+  if(p.iva)t+=`\nIVA 19%: ${clp(c.iva)}`;
+  return t+`\n*TOTAL: ${clp(c.tot)}*`;
+}
+function quoteText(){
+  const p=P(),L=[];
+  p.items.forEach(i=>{if(i.apu)(i.apu.mat||[]).forEach(r=>L.push(`• ${nf(num(r.c)*num(i.q))} ${r.u} — ${r.d}`));else L.push(`• ${nf(num(i.q))} ${i.u||'un'} — ${i.n}`)});
+  return 'Hola, ¿me puede cotizar lo siguiente?\n\n'+L.join('\n')+'\n\nIndicar precio unitario, disponibilidad y despacho. Gracias.';
+}
+
+$('#selP').addEventListener('change',e=>{S.cur=e.target.value;local();renderPre()});
+$('#newP').addEventListener('click',()=>{const p=blank();S.pres.unshift(p);S.cur=p.id;put('pres',p);put('cfg',S.cfg);renderPre();$('#cli').focus()});
+$('#delP').addEventListener('click',()=>{
+  const b=$('#delP');
+  if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toca otra vez para confirmar';setTimeout(()=>{delete b.dataset.ok;b.textContent='Eliminar este presupuesto'},3000);return}
+  const id=S.cur;S.pres=S.pres.filter(x=>x.id!==id);del('pres',id);
+  if(!S.pres.length){const p=blank();S.pres.push(p);put('pres',p);put('cfg',S.cfg)}
+  S.cur=S.pres[0].id;local();delete b.dataset.ok;b.textContent='Eliminar este presupuesto';renderPre();
+});
+const fld={cli:'cli',obra:'obra',ctel:'ctel',cmail:'cmail',crut:'crut',odir:'odir',mo:'mo',otros:'ot',gg:'gg',ut:'ut'};
+const TXT=['cli','obra','ctel','cmail','crut','odir'];
+for(const [id,k] of Object.entries(fld))$('#'+id).addEventListener('input',e=>{
+  const p=P();p[k]=TXT.includes(k)?e.target.value:num(e.target.value);put('pres',p,1);renderTot();
+  if(k==='cli'||k==='obra'){const o=$('#selP').selectedOptions[0];if(o)o.textContent='N° '+pad(p.num)+' · '+(p.obra||'Sin nombre')+(p.cli?' · '+p.cli:'')}
+});
+$('#iva').addEventListener('change',e=>{const p=P();p.iva=e.target.checked;put('pres',p);renderTot()});
+$('#provSel').addEventListener('change',links);
+$('#goApu').addEventListener('click',()=>tab('apu'));
+
+function addItem(){
+  const n=$('#addN').value.trim();if(!n)return $('#addN').focus();
+  const q=num($('#addQ').value)||1,p=P(),lc=n.toLowerCase();
+  const m=S.mats.find(x=>x.n.toLowerCase()===lc),a=!m&&S.apus.find(x=>x.n.toLowerCase()===lc);
+  if(m){const b=best(m);p.items.push({id:uid(),mid:m.id,n:m.n,u:m.u,q,p:b[1],src:b[0]})}
+  else if(a)p.items.push({id:uid(),aid:a.id,n:a.n,u:a.u,q,p:Math.round(apuCalc(a).tot),src:'apu',apu:clone(a)});
+  else p.items.push({id:uid(),n,u:'un',q,p:0,src:'m'});
+  put('pres',p);$('#addN').value='';$('#addQ').value=1;renderItems();renderTot();
+  $('#msg').textContent=!m&&!a?'Ítem nuevo: escribe su precio, o créalo en Materiales o en APU.':'';
+}
+$('#addB').addEventListener('click',addItem);
+$('#addN').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addItem()}});
+$('#items').addEventListener('input',e=>{
+  const f=e.target.dataset.f;if(!f||f==='src')return;
+  const p=P(),i=p.items.find(x=>x.id===e.target.closest('.it').dataset.id);
+  i[f]=num(e.target.value);if(f==='p'){i.src='m';delete i.apu}
+  put('pres',p,1);renderTot();
+});
+$('#items').addEventListener('change',e=>{
+  if(e.target.dataset.f!=='src')return;
+  const p=P(),i=p.items.find(x=>x.id===e.target.closest('.it').dataset.id),m=S.mats.find(x=>x.id===i.mid);
+  i.src=e.target.value;
+  if(i.src==='apu'&&i.apu)i.p=Math.round(apuCalc(i.apu).tot);
+  else if(m&&i.src!=='m')i.p=m[i.src];
+  put('pres',p);renderItems();renderTot();
+});
+$('#items').addEventListener('click',e=>{
+  const row=e.target.closest('.it');if(!row)return;
+  const p=P(),i=p.items.find(x=>x.id===row.dataset.id);
+  if(e.target.closest('[data-eapu]')){E=clone(i.apu);E.bid=i.id;E.bq=i.q;tab('apu');renderEd();$('#ed').scrollIntoView({block:'start'});return}
+  if(!e.target.closest('[data-del]'))return;
+  p.items=p.items.filter(x=>x!==i);put('pres',p);renderItems();renderTot();
+});
+$('#copy').addEventListener('click',async()=>{
+  const t=budgetText();
+  try{await navigator.clipboard.writeText(t);$('#msg').textContent='Resumen copiado.';$('#out').style.display='none'}
+  catch(e){const o=$('#out');o.value=t;o.style.display='block';o.select();$('#msg').textContent='Mantén presionado el texto y elige Copiar.'}
+});
+
+/* ---------- datos de empresa ---------- */
+function renderCfg(){
+  document.querySelectorAll('[data-c]').forEach(el=>{if(document.activeElement!==el)el.value=S.cfg[el.dataset.c]??''});
+  const ok=/^data:image\//.test(S.cfg.logo||'');
+  $('#logoPv').style.display=ok?'block':'none';if(ok)$('#logoPv').src=S.cfg.logo;
+  $('#logoX').hidden=!ok;
+  $('#showGU').checked=!!S.cfg.gu;$('#annex').checked=!!S.cfg.ax;
+}
+document.querySelectorAll('[data-c]').forEach(el=>el.addEventListener('input',()=>{S.cfg[el.dataset.c]=el.type==='number'?num(el.value):el.value;put('cfg',S.cfg,1);links();schedPv()}));
+$('#showGU').addEventListener('change',e=>{S.cfg.gu=e.target.checked;put('cfg',S.cfg);schedPv()});
+$('#annex').addEventListener('change',e=>{S.cfg.ax=e.target.checked;put('cfg',S.cfg);schedPv()});
+$('#logoF').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const img=new Image(),url=URL.createObjectURL(f);
+  img.onload=()=>{const s=Math.min(1,360/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);S.cfg.logo=c.toDataURL('image/png');URL.revokeObjectURL(url);put('cfg',S.cfg);renderCfg();schedPv()};
+  img.onerror=()=>{$('#msg').textContent='No pude leer esa imagen. Prueba con un PNG o JPG.'};
+  img.src=url;
+});
+$('#logoX').addEventListener('click',()=>{S.cfg.logo='';$('#logoF').value='';put('cfg',S.cfg);renderCfg();schedPv()});
+
+/* ---------- documento (PDF / imagen) ---------- */
+function docHTML(){
+  const p=P(),c=calc(p),e=S.cfg,gu=!!e.gu;
+  const k=gu?1:(1+num(p.gg)/100)*(1+num(p.ut)/100);
+  const lines=p.items.map(i=>({n:i.n,u:i.u,q:num(i.q),p:num(i.p)*k}));
+  if(num(p.mo))lines.push({n:'Mano de obra',u:'gl',q:1,p:num(p.mo)*k});
+  if(num(p.ot))lines.push({n:'Flete y otros',u:'gl',q:1,p:num(p.ot)*k});
+  const rows=lines.map((l,ix)=>`<tr><td>${ix+1}</td><td>${esc(l.n)}</td><td>${esc(l.u||'')}</td><td class="n">${nf(l.q)}</td><td class="n">${clp(l.p)}</td><td class="n">${clp(l.q*Math.round(l.p))}</td></tr>`).join('');
+  const sub=lines.reduce((a,l)=>a+l.q*Math.round(l.p),0);
+  const neto=gu?c.neto:sub,iva=p.iva?neto*.19:0;
+  let tots=gu?[['Costo directo',c.cd],['Gastos generales '+num(p.gg)+'%',c.gg],['Utilidad '+num(p.ut)+'%',c.ut],['Neto',neto]]:[['Neto',neto]];
+  if(p.iva)tots.push(['IVA 19%',iva]);
+  const logo=/^data:image\//.test(e.logo||'')?`<img src="${esc(e.logo)}" alt="">`:'';
+  const contact=[e.tel,e.mail].filter(Boolean).join(' · ');
+  const apus=p.items.filter(i=>i.apu);
+  const ax=e.ax&&apus.length?`<div class="ax brk"><h2>Anexo: análisis de precios unitarios</h2><div style="font-size:11px;color:#6a7a74">Costos directos por unidad, sin gastos generales, utilidad ni IVA.</div>${apus.map((i,ix)=>{const a=i.apu,t=apuCalc(a);
+    const sec=(tt,arr)=>arr&&arr.length?`<tr class="sh"><td colspan="5">${tt}</td></tr>`+arr.map(r=>`<tr><td>${esc(r.d)}</td><td>${esc(r.u)}</td><td class="n">${nf(num(r.c))}</td><td class="n">${clp(r.p)}</td><td class="n">${clp(num(r.c)*num(r.p))}</td></tr>`).join(''):'';
+    const ex=[];if(t.ls)ex.push(['Leyes sociales '+num(a.ls)+'% s/MO',t.ls]);if(t.hm)ex.push(['Herramientas menores '+num(a.hm)+'% s/MO',t.hm]);
+    return `<div class="ap"><h3>${ix+1}. ${esc(a.n)} (${esc(a.u)})</h3><table><thead><tr><th>Descripción</th><th>Unid.</th><th class="n">Cant.</th><th class="n">P. unit.</th><th class="n">Total</th></tr></thead><tbody>${sec('Materiales',a.mat)}${sec('Mano de obra',a.mo)}${ex.map(x=>`<tr><td colspan="4">${x[0]}</td><td class="n">${clp(x[1])}</td></tr>`).join('')}${sec('Equipos y herramientas',a.eq)}<tr class="tr"><td colspan="4">Costo directo por ${esc(a.u)}</td><td class="n">${clp(t.tot)}</td></tr></tbody></table></div>`}).join('')}</div>`:'';
+  return `<div class="doc">
+<div class="dh brk"><div class="em">${logo}<div><b class="en">${esc(e.emp||'Tu empresa')}</b>${e.rut?`<div>RUT ${esc(e.rut)}</div>`:''}${e.dir?`<div>${esc(e.dir)}</div>`:''}${contact?`<div>${esc(contact)}</div>`:''}</div></div>
+<div class="dn"><div class="tt">PRESUPUESTO</div><div class="no">N° ${pad(p.num)}</div><div>Fecha: ${esc(p.f)}</div><div>Validez: ${num(e.val)||15} días</div></div></div>
+<div class="bx brk"><div><span>Cliente</span><b>${esc(p.cli||'—')}</b>${p.crut?`<div>RUT ${esc(p.crut)}</div>`:''}${[p.ctel,p.cmail].filter(Boolean).length?`<div>${esc([p.ctel,p.cmail].filter(Boolean).join(' · '))}</div>`:''}</div><div><span>Obra / trabajo</span><b>${esc(p.obra||'—')}</b>${p.odir?`<div>${esc(p.odir)}</div>`:''}</div></div>
+<table><thead><tr><th>N°</th><th>Descripción</th><th>Unid.</th><th class="n">Cant.</th><th class="n">P. unitario</th><th class="n">Total</th></tr></thead><tbody>${rows||'<tr><td colspan="6">Sin partidas</td></tr>'}</tbody></table>
+<div class="tots brk">${tots.map(t=>`<div><span>${esc(t[0])}</span><span>${clp(t[1])}</span></div>`).join('')}<div class="g"><span>TOTAL</span><span>${clp(neto+iva)}</span></div></div>
+${e.pago||e.notas?`<div class="cond brk"><b>Condiciones</b>${e.pago?`\nForma de pago: ${esc(e.pago)}`:''}${e.notas?`\n${esc(e.notas)}`:''}</div>`:''}
+<div class="firma brk"><div class="ln"></div>${esc(e.nom||'')}${e.nom&&e.emp?'<br>':''}${esc(e.emp||'')}</div>
+${ax}
+<div class="ft brk">Presupuesto N° ${pad(p.num)}${e.emp?' · '+esc(e.emp):''}${contact?' · '+esc(contact):''}</div>
+</div>`;
+}
+let pvT=null;
+function schedPv(){clearTimeout(pvT);pvT=setTimeout(renderPv,250)}
+function renderPv(){
+  const pv=$('#pv');if($('#pre').hidden)return;
+  pv.innerHTML=docHTML();
+  const d=pv.firstElementChild,s=pv.clientWidth/794;
+  d.style.transform='scale('+s+')';pv.style.height=Math.ceil(d.offsetHeight*s)+'px';
+}
+const pvRO=new ResizeObserver(()=>schedPv());pvRO.observe($('#pv'));
+
+const libs={};
+function lib(src){return libs[src]||(libs[src]=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete libs[src];ko(new Error('lib'))};document.head.appendChild(s)}))}
+async function render(){
+  await lib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  try{await document.fonts.ready}catch(e){}
+  const cap=$('#cap');cap.innerHTML=docHTML();
+  const d=cap.firstElementChild,top=d.getBoundingClientRect().top;
+  const cuts=[...d.querySelectorAll('tr,.brk')].map(x=>{const r=x.getBoundingClientRect();return r.bottom-top});
+  const H=d.offsetHeight;
+  const cv=await html2canvas(d,{scale:2,backgroundColor:'#ffffff',useCORS:false,logging:false,width:794,windowWidth:794});
+  cap.innerHTML='';
+  return{cv,cuts,H};
+}
+let ready=null;
+function dlLink(f){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+async function share(f){
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name});return true}
+  dlLink(f);return true;
+}
+async function save(name,data){
+  const f=new File([data],name,{type:name.endsWith('.pdf')?'application/pdf':name.endsWith('.png')?'image/png':'application/json'});
+  ready=f;$('#shareBox').hidden=true;
+  try{await share(f);$('#msg').textContent='Listo: elige WhatsApp, correo o guárdalo.'}
+  catch(e){
+    if(e&&e.name==='AbortError'){$('#msg').textContent='Envío cancelado.';return}
+    $('#shareName').textContent=name;$('#shareBox').hidden=false;$('#msg').textContent='El archivo está listo. Toca Compartir para enviarlo.';
+  }
+}
+const fname=ext=>{const p=P();return ('Presupuesto '+pad(p.num)+(p.obra?' '+p.obra:'')).replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,80)+'.'+ext};
+async function busy(btn,fn){
+  if(btn.disabled)return;const t=btn.textContent;btn.disabled=true;btn.textContent='Generando…';$('#msg').textContent='Preparando el documento…';
+  try{await fn()}catch(e){$('#msg').textContent='No se pudo generar el archivo. Revisa tu conexión e intenta de nuevo.'}
+  btn.disabled=false;btn.textContent=t;
+}
+$('#dImg').addEventListener('click',e=>busy(e.currentTarget,async()=>{
+  const {cv}=await render();
+  const b=await new Promise(r=>cv.toBlob(r,'image/png'));
+  await save(fname('png'),b);
+}));
+$('#dPdf').addEventListener('click',e=>busy(e.currentTarget,async()=>{
+  const [{cv,cuts,H}]=await Promise.all([render(),lib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]);
+  const PW=794,PH=1123,MB=40,sc=cv.width/PW;
+  const pdf=new jspdf.jsPDF({unit:'px',format:[PW,PH],hotfixes:['px_scaling'],compress:true});
+  let start=0,first=true;
+  while(start<H-2){
+    const tm=first?0:40,avail=PH-tm-MB;
+    let end=Math.min(H,start+avail);
+    if(end<H){const ok=cuts.filter(c=>c>start+150&&c<=end);if(ok.length)end=Math.max(...ok)}
+    const pc=document.createElement('canvas');pc.width=Math.round(PW*sc);pc.height=Math.round(PH*sc);
+    const g=pc.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,pc.width,pc.height);
+    g.drawImage(cv,0,Math.round(start*sc),cv.width,Math.round((end-start)*sc),0,Math.round(tm*sc),cv.width,Math.round((end-start)*sc));
+    if(!first)pdf.addPage([PW,PH]);
+    pdf.addImage(pc.toDataURL('image/jpeg',.92),'JPEG',0,0,PW,PH);
+    first=false;start=end;
+  }
+  await save(fname('pdf'),pdf.output('blob'));
+}));
+
+/* ---------- APU ---------- */
+let E=null;
+function newApu(){return{id:null,cat:'Mis partidas',n:'',u:'m2',mat:[],mo:[],eq:[],hm:5,ls:0}}
+function renderLib(){
+  const q=$('#aq').value.trim().toLowerCase();
+  const all=[...S.apus.map(a=>({...a,cat:'Mis partidas'})),...LIBO].filter(a=>!q||a.n.toLowerCase().includes(q)||(a.cat||'').toLowerCase().includes(q));
+  let cat='',h='';
+  all.forEach(a=>{if(a.cat!==cat){cat=a.cat;h+=`<h4>${esc(cat)}</h4>`}h+=`<button data-a="${esc(a.id)}"><b>${esc(a.n)}</b><span>${clp(apuCalc(a).tot)}/${esc(a.u)}</span></button>`});
+  $('#lib').innerHTML=h||'<div class="empty">Sin resultados. Toca Nueva partida.</div>';
+  if(!E)E=clone(LIBO[9]),E.id=null,E.from='L9';
+  renderEd();
+}
+$('#aq').addEventListener('input',renderLib);
+$('#lib').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const id=b.dataset.a,a=S.apus.find(x=>x.id===id)||LIBO.find(x=>x.id===id);
+  E=clone(a);if(a.lib){E.id=null;E.from=a.id;delete E.lib}
+  renderEd();$('#ed').scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('#newA').addEventListener('click',()=>{E=newApu();renderEd();$('#ed').scrollIntoView({behavior:'smooth',block:'start'});$('#eN').focus()});
+const SEC=[['mat','Materiales'],['mo','Mano de obra'],['eq','Equipos y herramientas']];
+function renderEd(){
+  const a=E,t=apuCalc(a),mine=a.id&&S.apus.find(x=>x.id===a.id);
+  $('#ed').innerHTML=`<datalist id="dlm">${S.mats.map(m=>`<option value="${esc(m.n)}">`).join('')}</datalist>
+  <div class="g2"><div style="grid-column:1/-1"><label for="eN">Nombre de la partida</label><input id="eN" data-e="n" value="${esc(a.n)}" placeholder="Ej: Radier e=10 cm"></div>
+  <div><label for="eU">Unidad</label><input id="eU" data-e="u" value="${esc(a.u)}" list="units"></div>
+  <div><label for="eC">Categoría</label><input id="eC" data-e="cat" value="${esc(a.cat||'')}"></div></div>
+  <datalist id="units">${['m2','m3','ml','kg','un','gl','pto','m'].map(u=>`<option value="${u}">`).join('')}</datalist>
+  ${SEC.map(([k,tt])=>`<div class="sec" data-s="${k}"><h3>${tt}<span data-st="${k}">${clp(t[k])}</span></h3>
+  ${(a[k]||[]).map((r,ix)=>`<div class="ar" data-r="${ix}"><input data-k="d" value="${esc(r.d)}" placeholder="Descripción"${k==='mat'?' list="dlm"':''} aria-label="Descripción"><button class="x" data-rdel aria-label="Quitar fila">×</button>
+  <div class="r2"><div><label>Unid.</label><input data-k="u" value="${esc(r.u)}"></div><div><label>Cant.</label><input data-k="c" type="number" inputmode="decimal" step="any" value="${esc(r.c)}"></div><div><label>Precio</label><input data-k="p" type="number" inputmode="numeric" value="${esc(r.p)}"></div><div class="st">${clp(num(r.c)*num(r.p))}</div></div></div>`).join('')}
+  <button class="lnk" data-add="${k}">+ Agregar ${k==='mat'?'material':k==='mo'?'mano de obra':'equipo'}</button></div>`).join('')}
+  <div class="g2" style="margin-top:12px"><div><label for="eLs">Leyes sociales (% s/MO)</label><input id="eLs" data-e="ls" type="number" inputmode="decimal" value="${esc(a.ls)}"></div><div><label for="eHm">Herram. menores (% s/MO)</label><input id="eHm" data-e="hm" type="number" inputmode="decimal" value="${esc(a.hm)}"></div></div>
+  <div class="apT"><small class="note">Costo directo por <span id="eUu">${esc(a.u)}</span></small><div class="big" id="eT">${clp(t.tot)}</div><div class="note" id="eBr"></div></div>
+  <div class="bar"><div style="flex:1 1 90px"><label for="eQ">Cantidad (${esc(a.u)})</label><input id="eQ" type="number" inputmode="decimal" step="any" value="${esc(a.bq||1)}"></div>
+  <button class="pri" id="eAdd" style="flex:2 1 180px">${a.bid?'Actualizar en el presupuesto':'Agregar al presupuesto'}</button></div>
+  <div class="acts"><button class="dk" id="eSave">${mine?'Guardar cambios':'Guardar en mis partidas'}</button>${mine?'<button id="eDel">Eliminar partida</button>':'<button id="eDup">Duplicar</button>'}</div>
+  <p class="note" id="eMsg"></p>`;
+  brk();
+}
+function brk(){const t=apuCalc(E);$('#eT').textContent=clp(t.tot);$('#eBr').textContent=`Materiales ${clp(t.mat)} · MO ${clp(t.mo+t.ls+t.hm)} · Equipos ${clp(t.eq)}`;SEC.forEach(([k])=>{const s=$(`[data-st="${k}"]`);if(s)s.textContent=clp(t[k])})}
+$('#ed').addEventListener('input',e=>{
+  const el=e.target;
+  if(el.dataset.e){E[el.dataset.e]=['ls','hm'].includes(el.dataset.e)?num(el.value):el.value;if(el.dataset.e==='u')$('#eUu').textContent=el.value;brk();return}
+  const k=el.dataset.k;if(!k)return;
+  const s=el.closest('[data-s]').dataset.s,ar=el.closest('.ar'),r=E[s][+ar.dataset.r];
+  r[k]=['c','p'].includes(k)?num(el.value):el.value;
+  ar.querySelector('.st').textContent=clp(num(r.c)*num(r.p));brk();
+});
+$('#ed').addEventListener('change',e=>{
+  const el=e.target;if(el.dataset.k!=='d'||el.closest('[data-s]').dataset.s!=='mat')return;
+  const ar=el.closest('.ar'),r=E.mat[+ar.dataset.r],m=S.mats.find(x=>x.n.toLowerCase()===el.value.trim().toLowerCase());
+  if(!m)return;r.u=m.u;r.p=best(m)[1];
+  ar.querySelector('[data-k=u]').value=r.u;ar.querySelector('[data-k=p]').value=r.p;ar.querySelector('.st').textContent=clp(num(r.c)*num(r.p));brk();
+});
+$('#ed').addEventListener('click',e=>{
+  const t=e.target;
+  if(t.dataset.add){const k=t.dataset.add;E[k]=E[k]||[];E[k].push(k==='mo'?M('Maestro','jor',0,JM):M('','un',1,0));renderEd();const rs=document.querySelectorAll(`[data-s="${k}"] .ar`);rs[rs.length-1].querySelector('input').focus();return}
+  if(t.closest('[data-rdel]')){const s=t.closest('[data-s]').dataset.s;E[s].splice(+t.closest('.ar').dataset.r,1);renderEd();return}
+  if(t.id==='eSave'){
+    if(!E.n.trim()){$('#eN').focus();$('#eMsg').textContent='Ponle nombre a la partida.';return}
+    const keep={...clone(E)};delete keep.bid;delete keep.bq;delete keep.from;
+    if(!keep.id)keep.id=uid(),E.id=keep.id;
+    const i=S.apus.findIndex(x=>x.id===keep.id);if(i>=0)S.apus[i]=keep;else S.apus.unshift(keep);
+    put('apus',keep);renderLib();$('#eMsg').textContent='Guardada en Mis partidas. También puedes agregarla desde el presupuesto escribiendo su nombre.';return}
+  if(t.id==='eDup'||t.id==='eDel'&&t.dataset.ok){
+    if(t.id==='eDel'){S.apus=S.apus.filter(x=>x.id!==E.id);del('apus',E.id);E.id=null;renderLib();$('#eMsg').textContent='Partida eliminada de Mis partidas.';return}
+    E.id=null;E.n=E.n+' (copia)';renderEd();$('#eN').focus();return}
+  if(t.id==='eDel'){t.dataset.ok=1;t.textContent='Toca otra vez para eliminar';return}
+  if(t.id==='eAdd'){
+    if(!E.n.trim()){$('#eN').focus();$('#eMsg').textContent='Ponle nombre a la partida.';return}
+    const p=P(),q=num($('#eQ').value)||1,snap=clone(E);delete snap.bid;delete snap.bq;
+    const price=Math.round(apuCalc(E).tot);
+    const ex=E.bid&&p.items.find(x=>x.id===E.bid);
+    if(ex)Object.assign(ex,{n:E.n,u:E.u,q,p:price,src:'apu',apu:snap});
+    else p.items.push({id:uid(),aid:E.id,n:E.n,u:E.u,q,p:price,src:'apu',apu:snap});
+    put('pres',p);delete E.bid;delete E.bq;
+    $('#eMsg').textContent=(ex?'Actualizada':'Agregada')+' en el presupuesto N° '+pad(p.num)+': '+nf(q)+' '+E.u+' × '+clp(price)+'.';
+    renderEd();$('#eMsg').textContent=(ex?'Actualizada':'Agregada')+' en el presupuesto N° '+pad(p.num)+': '+nf(q)+' '+E.u+' × '+clp(price)+'.';
+  }
+});
+
+/* ---------- materiales ---------- */
+function renderMats(){
+  const q=$('#q').value.trim().toLowerCase();
+  const list=S.mats.filter(m=>!q||m.n.toLowerCase().includes(q));
+  $('#demo').hidden=!S.mats.some(m=>m.t==='ejemplo');
+  $('#mats').innerHTML=list.length?list.map(m=>{const b=best(m)[0];return `<div class="mc" data-id="${esc(m.id)}">
+  <div class="hd"><input data-f="n" value="${esc(m.n)}" aria-label="Nombre"><input class="u" data-f="u" value="${esc(m.u)}" aria-label="Unidad"><button class="x" data-del aria-label="Eliminar material">×</button></div>
+  <div class="pr">${['e','s','l'].map(k=>`<div><label>${SRC[k]}</label><input data-f="${k}" type="number" inputmode="numeric" value="${m[k]||''}" class="${b===k?'best':''}"></div>`).join('')}</div>
+  <div class="lk"><a class="btn" href="${esc(easyURL(m.n))}" target="_blank" rel="noopener">Ver en Easy</a><a class="btn" href="${esc(sodURL(m.n))}" target="_blank" rel="noopener">Ver en Sodimac</a></div>
+  <div class="when">${m.t==='ejemplo'?'Precio de ejemplo':'Actualizado '+esc(m.t)}</div></div>`}).join(''):'<div class="empty">No hay materiales con ese nombre. Toca Nuevo material.</div>';
+}
+$('#q').addEventListener('input',renderMats);
+$('#addM').addEventListener('click',()=>{
+  const m={id:uid(),n:$('#q').value.trim()||'Material nuevo',u:'un',e:0,s:0,l:0,t:today()};
+  S.mats.unshift(m);put('mats',m);$('#q').value='';renderMats();
+  const i=document.querySelector(`.mc[data-id="${m.id}"] input`);i.focus();i.select();
+});
+$('#mats').addEventListener('input',e=>{
+  const f=e.target.dataset.f;if(!f)return;
+  const card=e.target.closest('.mc'),m=S.mats.find(x=>x.id===card.dataset.id);
+  m[f]=['n','u'].includes(f)?e.target.value:num(e.target.value);m.t=today();
+  put('mats',m,1);
+  const b=best(m)[0];card.querySelectorAll('.pr input').forEach(x=>x.classList.toggle('best',x.dataset.f===b));
+  card.querySelector('.when').textContent='Actualizado '+m.t;
+  if(f==='n'){const l=card.querySelectorAll('.lk a');l[0].href=easyURL(m.n);l[1].href=sodURL(m.n)}
+});
+$('#mats').addEventListener('click',e=>{
+  const b=e.target.closest('[data-del]');if(!b)return;
+  if(!b.dataset.ok){b.dataset.ok=1;b.textContent='¿?';setTimeout(()=>{delete b.dataset.ok;b.textContent='×'},2500);return}
+  const id=b.closest('.mc').dataset.id;S.mats=S.mats.filter(x=>x.id!==id);del('mats',id);renderMats();
+});
+
+/* ---------- proveedores ---------- */
+const CATS=[['Ferreterías','ferretería'],['Distribuidoras de materiales','distribuidora materiales de construcción'],['Aceros y perfiles','acero perfiles metálicos'],['Maderas','maderera'],['Áridos','áridos arena ripio'],['Pinturas','pinturería'],['Eléctricos','materiales eléctricos'],['Gasfitería','gasfitería materiales'],['Easy','Easy tienda'],['Sodimac','Sodimac']];
+const mapURL=q=>'https://www.google.com/maps/search/'+encodeURIComponent(q);
+const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+function card(v){
+  const dir=[v.dir,v.com].filter(Boolean).join(', ');
+  return `<div class="pc" data-id="${esc(v.id)}"><div><b>${esc(v.n)}</b><span>${esc([v.rub,v.com].filter(Boolean).join(' · '))}</span>${v.tel?`<span style="display:block">${esc(v.tel)}</span>`:''}${v.dir?`<span class="o">${esc(v.dir)}</span>`:''}${v.obs?`<span class="o">${esc(v.obs)}</span>`:''}</div>
+  <div class="lk">${v.tel?`<a class="btn pri" href="https://wa.me/${esc(phone(v.tel))}" target="_blank" rel="noopener">WhatsApp</a>`:''}${dir?`<a class="btn" href="${esc(mapURL(v.n+' '+dir))}" target="_blank" rel="noopener">Mapa</a>`:''}<button class="x" data-del aria-label="Eliminar proveedor">×</button></div></div>`;
+}
+function renderProvs(){
+  const c=S.com||'';
+  if(document.activeElement!==$('#myCom'))$('#myCom').value=c;
+  $('#nearNote').textContent=c?'Toca una categoría para ver en Google Maps los proveedores de '+c+'.':'Sin comuna, Google Maps busca cerca de donde estás ahora.';
+  $('#near').innerHTML=CATS.map(k=>`<a class="btn${k[0]==='Ferreterías'?' pri':''}" href="${esc(mapURL(k[1]+(c?' en '+c:' cerca de mí')))}" target="_blank" rel="noopener">${esc(k[0])}</a>`).join('');
+  const nc=norm(c);
+  const inC=nc?S.provs.filter(v=>norm(v.com)&&(norm(v.com).includes(nc)||nc.includes(norm(v.com)))):[];
+  const rest=S.provs.filter(v=>!inC.includes(v));
+  $('#h1p').hidden=$('#provsIn').hidden=!nc;
+  $('#provsIn').innerHTML=inC.length?inC.map(card).join(''):'<div class="empty">Aún no tienes proveedores guardados en '+esc(c)+'.</div>';
+  $('#h2p').textContent=nc?'Otros proveedores guardados':'Mis proveedores';
+  $('#provs').innerHTML=rest.length?rest.map(card).join(''):(S.provs.length?'':'<div class="empty">Todavía no guardas proveedores. Usa la pestaña + Proveedor.</div>');
+  $('#rubros').innerHTML=['Ferretería','Aceros y perfiles','Maderas','Áridos','Pinturas','Eléctricos','Gasfitería','Hormigón','Arriendo de maquinaria'].map(r=>`<option value="${r}">`).join('');
+  if(!$('#pC').value&&c)$('#pC').value=c;
+}
+$('#myCom').addEventListener('input',e=>{S.com=e.target.value.trim();local();renderProvs()});
+$('#addPv').addEventListener('click',()=>{
+  const n=$('#pN').value.trim();if(!n)return $('#pN').focus();
+  const v={id:uid(),n,tel:$('#pT').value.trim(),com:$('#pC').value.trim(),rub:$('#pR').value.trim(),dir:$('#pD').value.trim(),obs:$('#pO').value.trim()};
+  S.provs.push(v);put('provs',v);['pN','pT','pC','pR','pD','pO'].forEach(i=>$('#'+i).value='');
+  $('#pMsg').textContent=n+' guardado. Lo verás en Proveedores.';
+  renderProvs();
+});
+document.querySelectorAll('#provs,#provsIn').forEach(el=>el.addEventListener('click',e=>{
+  const b=e.target.closest('[data-del]');if(!b)return;
+  if(!b.dataset.ok){b.dataset.ok=1;b.textContent='¿?';setTimeout(()=>{delete b.dataset.ok;b.textContent='×'},2500);return}
+  const id=b.closest('.pc').dataset.id;S.provs=S.provs.filter(x=>x.id!==id);del('provs',id);renderProvs();
+}));
+
+$('#shareGo').addEventListener('click',async()=>{if(!ready)return;try{await share(ready);$('#shareBox').hidden=true;$('#msg').textContent='Listo.'}catch(e){if(e&&e.name!=='AbortError'){dlLink(ready);$('#msg').textContent='Se guardó en Descargas. Adjúntalo desde WhatsApp o tu correo.'}}});
+$('#saveGo').addEventListener('click',()=>{if(ready){dlLink(ready);$('#msg').textContent='Guardado en Descargas.'}});
+$('#bkOut').addEventListener('click',()=>{const d=new Date();save('ObraClara respaldo '+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json',JSON.stringify(S))});
+$('#bkIn').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.pres)||!Array.isArray(d.mats))throw 0;
+    S=d;S.apus=S.apus||[];S.provs=S.provs||[];S.cfg=Object.assign({id:'cfg',val:15,next:1},S.cfg||{});demo=false;fix();local();renderAll();$('#bkMsg').textContent='Respaldo restaurado.'}
+  catch(_){$('#bkMsg').textContent='Ese archivo no es un respaldo de ObraClara.'}
+  e.target.value='';
+});
+let instEv=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#inst').hidden=false});
+$('#inst').addEventListener('click',async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice;instEv=null;$('#inst').hidden=true});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+function renderAll(){renderPre();renderMats();renderProvs();if(!$('#apu').hidden)renderLib()}
+renderAll();
+}
+</script>
+</body>
+</html>
